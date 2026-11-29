@@ -1,0 +1,7 @@
+# Local settings that must NOT be committed.
+# Copy this file to config/application.properties and set the value below.
+# It is the only setting not in src/main/resources/application.properties.
+
+# JWT signing secret (HS256 needs at least 32 bytes, base64 encoded).
+# Generate one with: openssl rand -base64 32
+app.jwt.secret=REPLACE_ME

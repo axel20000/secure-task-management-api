@@ -1,0 +1,1 @@
+alter table users alter column email varchar_ignorecase(255) not null;

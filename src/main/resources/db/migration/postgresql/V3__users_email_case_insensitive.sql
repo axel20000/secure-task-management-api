@@ -1,0 +1,1 @@
+create unique index uq_users_email_lower on users (lower(email));
