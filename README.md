@@ -93,6 +93,8 @@ Token expiry is tested with an injected `Clock`. Refresh-token lifetime is teste
 
 ## Design decisions
 
+Diagrams, runtime flows, risks and the decision records are in the [architecture overview](docs/architecture/README.md).
+
 - Token issuing is implemented in the application on purpose, to show how it works. In production it would normally be delegated to an identity provider (for example Keycloak) and the API would only validate tokens.
 - Refresh tokens are opaque rather than JWTs, so they can be revoked on the server.
 - Passwords must have 8 to 36 characters and any character is allowed. The maximum keeps typical UTF-8 passwords within BCrypt's 72-byte input limit.
