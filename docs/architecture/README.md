@@ -1,6 +1,6 @@
 # Secure Task Management API: architecture overview
 
-A simplified [arc42](https://arc42.org) description. Diagrams use Mermaid and render on GitHub (C4 notation for levels 1 and 2, a flowchart for level 3). The decisions with real trade-offs are recorded as ADRs in [`docs/adr/`](../adr/); the conventional ones are summarised in section 4. All of them were written **after** implementation (see section 10).
+A simplified [arc42](https://arc42.org) description. Diagrams use Mermaid and render on GitHub. The context, container and component views follow the C4 model's levels, drawn as flowcharts because Mermaid's C4 notation was hard to read. The decisions with real trade-offs are recorded as ADRs in [`docs/adr/`](../adr/); the conventional ones are summarised in section 4. All of them were written **after** implementation (see section 10).
 
 **Contents:** 1 Goals and scope · 2 Constraints · 3 Context · 4 Solution strategy · 5 Building blocks · 6 Runtime view · 7 Data model · 8 Quality and testing · 9 Risks and technical debt · 10 Decision records
 
@@ -45,17 +45,15 @@ A simplified [arc42](https://arc42.org) description. Diagrams use Mermaid and re
 ## 3. Context (C4 level 1)
 
 ```mermaid
-C4Context
-    title System context: Secure Task Management API
+flowchart TB
+    user(["<b>User</b><br/>registers, logs in,<br/>manages own tasks"])
+    admin(["<b>Administrator</b><br/>lists registered users"])
+    client["<b>API client</b> (external)<br/>SPA, mobile app or script.<br/>No first-party client yet"]
+    api["<b>Secure Task<br/>Management API</b><br/>authentication, tasks and<br/>user administration<br/>over REST"]
 
-    Person(user, "User", "Registers, logs in and manages their own tasks")
-    Person(admin, "Administrator", "Lists registered users")
-    System_Ext(client, "API client", "Single-page app, mobile app or script. No first-party client exists yet")
-    System(api, "Secure Task Management API", "Authentication, task management and user administration over REST")
-
-    Rel(user, client, "Uses")
-    Rel(admin, client, "Uses")
-    Rel(client, api, "Calls", "JSON over HTTP, Bearer JWT")
+    user -->|"uses"| client
+    admin -->|"uses"| client
+    client -->|"JSON over HTTP,<br/>Bearer JWT"| api
 ```
 
 The API depends on no external system. Token issuance is done by the API itself ([ADR-0002](../adr/0002-in-application-token-issuance.md)); an identity provider could replace it later.
@@ -89,23 +87,21 @@ Rows with an ADR link have a full record. The others are conventional choices, s
 ### Containers (C4 level 2)
 
 ```mermaid
-C4Container
-    title Containers
+flowchart LR
+    client["<b>API client</b><br/>(external)<br/>SPA, mobile app<br/>or script"]
 
-    System_Ext(client, "API client", "SPA, mobile app or script")
+    subgraph sys["Secure Task Management API"]
+        app["<b>API application</b><br/>Java 25, Spring Boot 4<br/>REST endpoints, security,<br/>business rules.<br/>Runs Flyway at startup"]
+        db[("<b>Database</b><br/>H2, in memory<br/>users, tasks,<br/>refresh_tokens,<br/>flyway_schema_history<br/>Erased on restart")]
+    end
 
-    System_Boundary(sys, "Secure Task Management API") {
-        Container(app, "API application", "Java 25, Spring Boot 4", "Single deployable JVM: REST endpoints, security, business rules; runs Flyway migrations at startup")
-        ContainerDb(db, "Database", "H2, in memory", "users, tasks, refresh_tokens, flyway_schema_history. Erased on restart")
-    }
-
-    Rel(client, app, "Calls", "JSON over HTTP, Bearer JWT")
-    Rel(app, db, "Reads and writes", "JDBC")
+    client -->|"JSON over HTTP,<br/>Bearer JWT"| app
+    app -->|"reads and writes<br/>(JDBC)"| db
 ```
 
 ### Components of the API application (C4 level 3)
 
-Drawn as a layered flowchart, because Mermaid's C4 layout crosses arrows over unrelated boxes at this level of detail. Arrows follow the direction of calls.
+Layered from top to bottom; arrows follow the direction of calls.
 
 ```mermaid
 flowchart TB
